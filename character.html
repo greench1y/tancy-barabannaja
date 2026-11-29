@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>барабанная (гибрид): персонаж</title>
-<link rel="stylesheet" href="ui-kit.css?v=202611290237"><link rel="stylesheet" href="font.css?v=202611290237"><style>
+<link rel="stylesheet" href="ui-kit.css?v=202611291858"><link rel="stylesheet" href="mobile.css?v=202611291858"><link rel="stylesheet" href="font.css?v=202611291858"><style>
 html,body{margin:0}
 .wrap{padding:92px 40px 32px 24px;display:grid;grid-template-columns:150px auto minmax(260px,1fr);gap:28px;align-items:start;justify-content:start}
 .knobs{display:flex;flex-direction:column;gap:8px;align-items:flex-end}.knobs .gap{height:14px}
@@ -12,13 +12,15 @@ html,body{margin:0}
 .troupe{padding:0 40px 25vh 202px}.grid{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}.pers{position:relative}.pb{border:0;padding:0;background:none;display:block}.pb canvas{display:block}.pers.on .pb{outline:3px solid var(--yellow);outline-offset:2px}.pers .del2{top:-12px;right:-12px}.troupe .card{margin:0}
 .rect.on{background:var(--yellow);border-color:var(--yellow)}.rect:disabled{opacity:.35;cursor:default}.sw.no{background:linear-gradient(to top right,transparent 47%,#ff00c4 47%,#ff00c4 53%,transparent 53%),#fff!important}
 @media(max-width:900px){.wrap{grid-template-columns:120px 1fr;padding-right:16px}.tests{grid-column:2}}
+/* телефон: холст по ширине экрана, ручки строкой под ним */
+@media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:76px 16px 24px;gap:18px}.wrap>div:nth-child(2){order:1}.knobs{order:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px 16px}.knobs .gap{display:none}.tests{grid-column:auto;order:3}.troupe{padding:0 16px 25vh}}
 </style></head><body>
 <header class="topbar"><a class="tblogo" href="guide.html" aria-label="бренд гайд"><canvas id="tbLogo"></canvas></a><span style="display:flex;gap:4px"><a class="tbl" href="guide.html">бренд гайд</a><a class="tbl" href="character.html" style="background:var(--yellow)">редактор персонажа</a></span><nav class="tbnav"><a href="assets.html#posts">пост</a><a href="assets.html#profile">профиль</a><a href="merch.html">мерч</a></nav></header>
 <div class="wrap"><div class="knobs" id="knobs"></div>
 <div><div class="bar top" id="top"></div><div class="ed" id="ed"><b id="xn" aria-live="polite"></b><canvas id="cv"></canvas><svg id="ov"></svg></div><div class="bar" id="bot"></div></div>
 <div class="tests" id="tests"></div></div>
 <div class="troupe"><div class="bar top"><div class="chips" id="rat"></div><div class="dgrp"><button class="rect" onclick="toFile()">сохранить в файл</button><button class="rect" onclick="$('ff').value='';$('ff').click()">добавить из файла</button><input type="file" id="ff" accept=".json,application/json" hidden></div></div><div class="grid" id="grid"></div></div>
-<script src="chars-default.js?v=202611290237"></script><script src="poses.js?v=202611290237"></script><script src="cross.js?v=202611290237"></script><script src="dance.js?v=202611290237"></script><script src="figure.js?v=202611290237"></script><script src="ui-kit.js?v=202611290237"></script><script>
+<script src="chars-default.js?v=202611291858"></script><script src="poses.js?v=202611291858"></script><script src="cross.js?v=202611291858"></script><script src="dance.js?v=202611291858"></script><script src="figure.js?v=202611291858"></script><script src="ui-kit.js?v=202611291858"></script><script>
 'use strict';
 const $=id=>document.getElementById(id),clone=o=>JSON.parse(JSON.stringify(o)),KEY='tsb.characters.v3',OLD='tsb.characters.v2';
 // точки макета, 342×342
@@ -113,7 +115,7 @@ function publish(){let prev=[];try{prev=JSON.parse(localStorage.getItem(BAKED)||
 // ───────── редактор
 let Z=560,M=70;
 const pos=p=>[M+p[0]/342*(Z-2*M),M+p[1]/342*(Z-2*M)];
-function paint(){Z=Math.max(320,Math.min(innerHeight-220,innerWidth*.46,680));M=Z*.14;const c=$('cv'),d=dpr();c.width=c.height=Math.round(Z*d);c.style.width=c.style.height=Z+'px';$('ed').style.width=Z+'px';const x=c.getContext('2d');x.scale(d,d);x.fillStyle=SURF[S.surf];x.fillRect(0,0,Z,Z);
+function paint(){Z=innerWidth<=760?Math.min(document.documentElement.clientWidth-32,520):Math.max(320,Math.min(innerHeight-220,innerWidth*.46,680));M=Z*.14;const c=$('cv'),d=dpr();c.width=c.height=Math.round(Z*d);c.style.width=c.style.height=Z+'px';$('ed').style.width=Z+'px';const x=c.getContext('2d');x.scale(d,d);x.fillStyle=SURF[S.surf];x.fillRect(0,0,Z,Z);
   if(S.under)drawChar(x,M,M,Z-2*M,Z-2*M,Object.assign(clone(DEF),{pts:S.home,side:'none'}),{line:'rgba(0,0,0,.18)'});
   drawChar(x,M,M,Z-2*M,Z-2*M,S);dots();tests();troupe()}
 // голова и бубен целиком: тащить, крутить, менять размер
@@ -181,4 +183,4 @@ addEventListener('resize',()=>paint());
 $('ff').onchange=e=>e.target.files[0]&&fromFile(e.target.files[0]);
 if(location.hash==='#save'||location.search==='?save'){const r=localStorage.getItem(KEY);if(r){const x=document.createElement('a');x.href=URL.createObjectURL(new Blob([r],{type:'application/json'}));x.download='tancy-s-bubnom-auto.json';x.click()}}
 load();all();
-</script></body></html>
+</script><script src="mobile.js?v=202611291858"></script></body></html>

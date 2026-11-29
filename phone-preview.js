@@ -10,7 +10,7 @@
 function createPhonePreview({button,data,context,isOn,setOn,labels={}}){
   const L=Object.assign({profile:'профиль',post:'пост',story:'сторис',publications:'Публикации',reply:'Отправить сообщение',likes:'Нравится',show:'превью в инстаграме',hide:'спрятать превью'},labels);
   const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
-  const dpr=()=>Math.min(devicePixelRatio||1,2),K=()=>Math.max(.45,Math.min(.95,(innerHeight-60-16-64)/844));
+  const dpr=()=>Math.min(devicePixelRatio||1,2),mob=()=>matchMedia('(max-width:760px)').matches,K=()=>mob()?Math.max(.5,Math.min((innerWidth-28)/390,(innerHeight-60-28-64)/844)):Math.max(.45,Math.min(.95,(innerHeight-60-16-64)/844));
   const cv=(w,h,c)=>{const e=el('canvas',c);e.width=Math.round(w*dpr());e.height=Math.round(h*dpr());return e};
   const cover=(c,im,iw,ih,fit='max')=>{const x=c.getContext('2d'),s=Math[fit](c.width/iw,c.height/ih);x.drawImage(im,(c.width-iw*s)/2,(c.height-ih*s)/2,iw*s,ih*s)};
   const fill=(c,img)=>{const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height)};
@@ -65,7 +65,7 @@ function createPhonePreview({button,data,context,isOn,setOn,labels={}}){
     ph.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();if(Date.now()<lock||Math.abs(e.deltaX)<8)return;lock=Date.now()+500;go(slide+(e.deltaX>0?1:-1))},{passive:false});
     return card}
   function render(){const on=isOn(),t=on?L.hide:L.show;button.classList.toggle('on',on);button.title=t;button.setAttribute('aria-label',t);button.setAttribute('aria-pressed',on);panel.classList.toggle('on',on);
-    document.body.style.setProperty('--pv',on?Math.round(390*K()+40)+'px':'0px');document.body.style.setProperty('--igk',K());
+    document.body.style.setProperty('--pv',on&&!mob()?Math.round(390*K()+40)+'px':'0px');document.body.classList.toggle('pvopen',on&&mob());document.body.style.setProperty('--igk',K());
     const c=context();if(c!==ctx){ctx=c;slide=c}
     panel.innerHTML='';lv=null;track=dots=null;if(on){panel.appendChild(build());go(slide,false)}}
   return{render,go,live,avatar,highlight}}

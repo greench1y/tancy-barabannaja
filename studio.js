@@ -41,7 +41,9 @@ function restore(){let v=null;try{v=JSON.parse(localStorage.getItem(KEY)||'null'
   // нетронутые фигуры первой версии мерча уменьшаются до новых
   for(const p of L.merch){const s=p.set,o=MERCH_OLD.findIndex(q=>q.every((v,i)=>Math.abs(v-[s.fx,s.fy,s.fw,s.fh][i])<1e-6));if(o<0)continue;const n=MERCHS.find(([,q])=>q.fig&&q.ch===s.ch&&(q.fkind||'one')===(s.fkind||'one'));if(n)Object.assign(s,{fx:n[1].fx,fy:n[1].fy,fw:n[1].fw,fh:n[1].fh})}
   if(MERCHP){S.tab='merch';SEL={post:0,el:null,editing:false};merchLoad(()=>{if(ready)layout()})}
-  if(location.hash==='#preview')S.eye=true;ready=true;
+  if(location.hash==='#preview')S.eye=true;
+  // на телефоне превью закрывает пост целиком, поэтому студия открывается без него
+  if(MOB())S.eye=false;ready=true;
   const used=new Set([...L.post,...L.avatar].map(p=>p.pid));db().then(d=>{const st=d.transaction('p','readwrite').objectStore('p'),r=st.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{if(!used.has(k))st.delete(k)})}).catch(()=>{})}
 // ───────── проект одним файлом: посты, профиль, мерч и фото; персонажей не трогает (у них своё сохранение)
 const blobURL=b=>new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)});
@@ -65,6 +67,10 @@ const grpOf=i=>{const A=L.post;let a=i;while(a>0&&A[a-1].link)a--;let n=1;while(
 const SHARED=['tempo','hit','dance','loops','surf','fig','ch','fkind','fx','fy','fw','fh','turn','flip','weight','line','skin','side'];
 function sync(i){if(S.tab!=='post')return;const g=grpOf(i),p=L.post[i];for(let q=g.a;q<g.a+g.n;q++)if(q!==i){const t=L.post[q];SHARED.forEach(k=>t.set[k]=p.set[k]);t.img=p.img;t.pid=p.pid;t.pan=p.pan}}
 const draw=(k,i,W,H,o={})=>k==='merch'?merchImage(L.merch[i],W,H,o):renderPost(L[k][i],W,H,Object.assign({g:k==='post'?grpOf(i):{n:1,k:0}},o));
+// телефон: посты лентой по ширине экрана, инструменты под постом
+const MOB=()=>matchMedia('(max-width:760px)').matches;
+let MOBW=innerWidth;addEventListener('resize',()=>{if(MOB()&&Math.abs(innerWidth-MOBW)>40){MOBW=innerWidth;if(!SEL.editing)layout()}});
+function showActive(){if(!MOB())return;requestAnimationFrame(()=>{const c=document.querySelector('.card.active');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})})}
 const ratioOf=k=>k==='post'?FMTWH[S.fmt][1]/FMTWH[S.fmt][0]:k==='merch'?1.25:1;
 // ───────── телефон
 const bgOf=p=>p.set.surf==='photo'?'#000000':SURF[p.set.surf],lightOf=p=>p.set.surf!=='photo'&&p.set.surf!=='black',IGFEED=MERCHP?[]:Array.from({length:9},(_,k)=>{const im=new Image();im.src=`ig/ig-${k+1}.jpg`;return im});
@@ -114,16 +120,17 @@ function layout(){const keep={};KS.forEach(k=>keep[k]=$('row'+k).scrollLeft);CAR
   for(const k of KS){const row=$('row'+k),hd=$('hd'+k);row.innerHTML=hd.innerHTML='';
     if(k==='post'){const ch=el('div','chips');for(const f in FMTWH){const b=el('button',f===S.fmt?'on':'',f==='9:16'?'сторис':f);b.onclick=()=>{S.fmt=f;refresh()};ch.appendChild(b)}hd.appendChild(ch)}
     hd.append(el('span','sp'),btn('rect',k==='merch'?'скачать все принты':'скачать все',k==='merch'?'принты и мокапы всех вещей':'скачать все PNG',async e=>{const b=e.currentTarget;b.disabled=true;for(let i=0;i<L[k].length;i++){if(k==='merch'){await printPNG(i);await new Promise(r=>setTimeout(r,350))}await png(k,i);await new Promise(r=>setTimeout(r,350))}b.disabled=false}));
-    const h=k!=='avatar'?Math.max(300,Math.min(innerHeight-330,600)):300,w=Math.round(h/ratioOf(k));
+    let h=k!=='avatar'?Math.max(300,Math.min(innerHeight-330,600)):300,w=Math.round(h/ratioOf(k));
+    if(MOB()){w=Math.min(document.documentElement.clientWidth-32,520);h=Math.round(w*ratioOf(k))}
     L[k].forEach((p,i)=>{const active=S.tab===k&&SEL.post===i,C={k,i,w,h,active},card=el('div','card '+(active?'active':'static')),pic=el('div','pic');C.pic=pic;C.cv=el('canvas');C.cv.style.width=w+'px';C.cv.style.height=h+'px';pic.appendChild(C.cv);
       if(k==='avatar')pic.appendChild(el('div','amask'));if(k==='merch')pic.appendChild(el('div','mlabel',MERCH[p.merch].label));card.appendChild(pic);
-      if(!active)pic.onclick=()=>{stopTime();S.tab=k;SEL={post:i,el:null};refresh()};
+      if(!active)pic.onclick=()=>{stopTime();S.tab=k;SEL={post:i,el:null};refresh();showActive()};
       if(k==='post'&&i<L.post.length-1)pic.appendChild(lockBtn(i));
       row.appendChild(card);CARDS.push(C)});
     const add=el('div','card'),plus=el('button','plus','+<span>'+({post:'новый пост',avatar:'обложка',merch:'новая вещь'})[k]+'</span>');plus.style.width=Math.min(w,220)+'px';plus.style.height=h+'px';plus.onclick=()=>addCard(k);add.appendChild(plus);row.appendChild(add);row.scrollLeft=keep[k]}
   paintAll()}
 function lockBtn(i){const on=!!L.post[i].link,b=btn('lock'+(on?' on':''),on?IC.lock:IC.open,on?'расцепить посты':'одна фигура на два поста',e=>{e.stopPropagation();const p=L.post[i];p.link=!p.link;if(p.link){S.tab='post';SEL={post:i,el:'fig'};sync(i)}refresh()});return b}
-function addCard(k){stopTime();const A=L[k];const base=k==='post'&&A[A.length-1];const p=k==='merch'?mk(clone(MERCHS[1][1]),{merch:'back'}):k==='post'?mk(Object.assign(clone(EXAMPLE),base?{ch:CHARLIB.next(base.set.ch)}:{})):mk({surf:'white',text:'новое',tsize:.5},{title:'новое'});A.push(p);S.tab=k;SEL={post:A.length-1,el:null};refresh();$('row'+k).scrollLeft=1e6}
+function addCard(k){stopTime();const A=L[k];const base=k==='post'&&A[A.length-1];const p=k==='merch'?mk(clone(MERCHS[1][1]),{merch:'back'}):k==='post'?mk(Object.assign(clone(EXAMPLE),base?{ch:CHARLIB.next(base.set.ch)}:{})):mk({surf:'white',text:'новое',tsize:.5},{title:'новое'});A.push(p);S.tab=k;SEL={post:A.length-1,el:null};refresh();$('row'+k).scrollLeft=1e6;showActive()}
 function removeCard(){stopTime();const k=S.tab,i=SEL.post,A=L[k],p=A[i],prev=k==='post'?A[i-1]:null,pl=prev&&prev.link;if(prev&&!p.link)prev.link=false;A.splice(i,1);SEL={post:Math.max(0,i-1),el:null};refresh();
   toast({post:'пост удалён',avatar:'обложка удалена',merch:'вещь удалена'}[k],()=>{A.splice(i,0,p);if(prev)prev.link=pl;S.tab=k;SEL={post:i,el:null};refresh()})}
 function spread(){const i=SEL.post,A=L.post,old=A.map(p=>clone(p.set)),s=A[i].set;A.forEach((p,q)=>{if(q!==i){const keep={text:p.set.text,txt:p.set.txt,xt:p.set.xt||[],surf:p.set.surf==='photo'||s.surf==='photo'?p.set.surf:s.surf};p.set=Object.assign(clone(s),keep)}});refresh();toast('настройки на всех постах',()=>{A.forEach((p,q)=>{if(old[q])p.set=old[q]});refresh()})}
@@ -138,7 +145,9 @@ async function png(k,i){if(k==='merch')return savePNG(merchImage(L.merch[i],1200
 function decorate(C){const{pic,w,h,boxes:B}=C,p=cur(),s=p.set,post=S.tab==='post';
   // во время перетаскивания живой слой не пересоздаём, двигаем только рамку
   if(C.ov){placeSel(C);return}
-  const ov=C.ov=el('div','ov');if(p.merch){const r=mRect(p);Object.assign(ov.style,{left:r.x*100+'%',top:r.y*100+'%',width:r.w*100+'%',height:r.h*100+'%',outline:SEL.el==='bg'?'1.5px dashed rgba(255,255,255,.75)':''});C.ow=C.w*r.w;C.oh=C.h*r.h;C.oy=C.h*r.y}pic.appendChild(ov);C.lay=el('div');ov.appendChild(C.lay);placeSel(C);wire(C);
+  const ov=C.ov=el('div','ov');
+  // телефон: пока ничего не выбрано, пальцем по посту листается страница; выбранное тянется
+  if(MOB())ov.style.touchAction=SEL.el?'none':'pan-y';if(p.merch){const r=mRect(p);Object.assign(ov.style,{left:r.x*100+'%',top:r.y*100+'%',width:r.w*100+'%',height:r.h*100+'%',outline:SEL.el==='bg'?'1.5px dashed rgba(255,255,255,.75)':''});C.ow=C.w*r.w;C.oh=C.h*r.h;C.oy=C.h*r.y}pic.appendChild(ov);C.lay=el('div');ov.appendChild(C.lay);placeSel(C);wire(C);
   const top=el('div','dtop'),tg=el('div','dgrp');if(p.merch)tg.append(btn('rect','скачать мокап','картинка с вещью',()=>png('merch',SEL.post)),btn('rect','скачать принт','файл для печати: 2400×3000, прозрачный фон',()=>printPNG(SEL.post)));else tg.appendChild(btn('rect','png','скачать PNG',()=>png(S.tab,SEL.post)));if(canPlay()){const mb=btn('rect','mp4','скачать видео',async()=>{mb.disabled=true;setPlay(false);const[W,H]=FMTWH[S.fmt],i=SEL.post,p=cur();await saveMP4(p,i,W,H,f=>mb.textContent=Math.round(f*100)+' %');mb.disabled=false;mb.textContent='mp4'});tg.appendChild(mb)}
   if(post)tg.appendChild(btn('rect','раскатать','настройки на все посты, без текста и фото',spread));
   else if(S.tab==='avatar'&&!p.av)tg.appendChild(btn('rect','раскатать','настройки и размер букв на все обложки, без текста',spreadCovers));top.appendChild(tg);pic.appendChild(top);
@@ -181,7 +190,10 @@ function tools(C){const p=cur(),s=p.set,e=p.av?'av':p.merch&&(!SEL.el||SEL.el===
   else if(e==='garment'){for(const k in MERCH){const b=btn('rect'+(p.merch===k?' on':''),MERCH[k].label,MERCH[k].label,()=>{p.merch=k;refresh()});b.style.background=p.merch===k?'var(--yellow)':'';b.setAttribute('aria-pressed',p.merch===k);w.appendChild(b)}
     w.appendChild(el('div','gap'));w.appendChild(el('span','klab','плашка'));w.appendChild(SW(['white','yellow','pink','black'],'surf'))}
   else if(e==='av'){for(const[k,t]of[['logo','бмпа'],['figure','фигура']])w.appendChild(btn('rect',t,t,()=>change(s=>s.akind=k))).style.background=s.akind===k?'var(--yellow)':'';if(s.akind==='figure'){w.appendChild(people('ch',v=>change(s=>s.ch=v)));K('линия','weight')}}
-  if(w.children.length)C.pic.appendChild(w)}
+  if(w.children.length)C.pic.appendChild(w);
+  // телефон: инструменты строкой под всем, что висит под постом; карточка раздвигается под них
+  if(MOB()){let y=C.h;for(const q of C.pic.children)if(q!==w&&q!==C.cv&&q.offsetParent&&!q.classList.contains('ov')&&!q.classList.contains('dtop')&&!q.classList.contains('amask')&&!q.classList.contains('lock')&&!q.classList.contains('del2'))y=Math.max(y,q.offsetTop+q.offsetHeight);
+    w.style.top=(y+18)+'px';C.pic.parentElement.style.setProperty('margin-bottom',(y-C.h+18+(w.parentElement?w.offsetHeight:0)+28)+'px','important')}}
 // четырнадцать персонажей
 function people(key,on){const g=el('div','people'),s=cur().set;CHARLIB.ids.forEach((i,n)=>{const b=btn('kind'+(i===(s[key]||0)?' on':''),'','персонаж '+(n+1),()=>on(i)),c=el('canvas');b.setAttribute('aria-pressed',i===(s[key]||0));c.width=64;c.height=64;c.style.cssText='width:32px;height:32px;outline:0';Fig.figure(c.getContext('2d'),4,4,56,56,{ch:i,w:2.6,line:'#000'});b.appendChild(c);g.appendChild(b)});return g}
 function inPrint(s){s.fw=Math.min(s.fw,1);s.fh=Math.min(s.fh,1);s.fx=Math.max(0,Math.min(1-s.fw,s.fx));s.fy=Math.max(0,Math.min(1-s.fh,s.fy))}
