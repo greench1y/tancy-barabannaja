@@ -81,7 +81,7 @@ const bgOf=p=>p.set.surf==='photo'?'#000000':SURF[p.set.surf],lightOf=p=>p.set.s
 const phone=MERCHP?{render(){},live(){},avatar(){},highlight(){}}:createPhonePreview({button:$('eye'),isOn:()=>!!S.eye,setOn:v=>{S.eye=v;save();layout()},context:()=>S.tab==='avatar'?0:S.fmt==='9:16'?2:1,
   data:()=>{if(!L.post)return{};const r=ratioOf('post'),A=L.post,cur=S.tab==='post'?Math.min(SEL.post,A.length-1):A.length-1;
     return{handle:'tncsbbnm',name:'барабанная мастерская петра атапина',numbers:[['765','posts'],['1 158','followers'],['991','following']],bio:['бмпа: барабаны и бубны своими руками','🍃 ЭКО бубны из ткани 👍 Ручная работа 👑 Более 10 лет в профессии 🚗 Доставка по России'],link:'t.me/liza_mpr',likes:48,caption:'Мастер-класс в субботу: делаем бубен своими руками 🥁 Обод из дерева, натуральная кожа, ручная оплётка — к вечеру у вас свой инструмент и первый ритм… ',more:'ещё',note:'Смотреть все комментарии (12)',comments:[{name:'masha.k',text:'а с детьми можно?',meta:'1 ч · ответить'},{mine:true,name:'tncsbbnm',text:'конечно, с 7 лет 🥁',meta:'58 мин · ответить'}],
-    avatar:(w,h)=>draw('avatar',L.avatar.findIndex(p=>p.av),w,h),highlights:L.avatar.map((p,i)=>({p,i})).filter(q=>!q.p.av).map(q=>({title:q.p.title,draw:(w,h)=>draw('avatar',q.i,w,h)})),
+    avatar:(w,h)=>draw('avatar',L.avatar.findIndex(p=>p.av),w,h),highlights:L.avatar.map((p,i)=>({p,i})).filter(q=>!q.p.av).map(q=>({title:(q.p.title||"").toLowerCase(),draw:(w,h)=>draw('avatar',q.i,w,h)})),
     feed:IGFEED,grid:A.map((p,i)=>({draw:(w,h)=>draw('post',i,w,h),ratio:r,carousel:!!p.link,skip:i>0&&A[i-1].link})).filter(q=>!q.skip).reverse(),
     post:A[cur]&&{draw:(w,h)=>draw('post',cur,w,h),ratio:r,bg:bgOf(A[cur]),light:lightOf(A[cur])}}}});
 // ───────── страница
@@ -199,8 +199,9 @@ function tools(C){const p=cur(),s=p.set,e=p.av?'av':p.merch&&(!SEL.el||SEL.el===
   else if(e==='av'){for(const[k,t]of[['logo','бмпа'],['figure','фигура']])w.appendChild(btn('rect',t,t,()=>change(s=>s.akind=k))).style.background=s.akind===k?'var(--yellow)':'';if(s.akind==='figure'){w.appendChild(people('ch',v=>change(s=>s.ch=v)));K('линия','weight')}}
   if(w.children.length)C.pic.appendChild(w);
   // телефон: инструменты строкой под всем, что висит под постом; карточка раздвигается под них
-  if(MOB()){let y=C.h;for(const q of C.pic.children)if(q!==w&&q!==C.cv&&q.offsetParent&&!q.classList.contains('ov')&&!q.classList.contains('dtop')&&!q.classList.contains('amask')&&!q.classList.contains('lock')&&!q.classList.contains('del2'))y=Math.max(y,q.offsetTop+q.offsetHeight);
-    w.style.top=(y+18)+'px';C.pic.parentElement.style.setProperty('margin-bottom',(y-C.h+18+(w.parentElement?w.offsetHeight:0)+28)+'px','important')}}
+  if(MOB()){let y=C.h+12;for(const c of['dbot','cap','tline','tmot']){const q=C.pic.querySelector(':scope>.'+c);if(!q)continue;q.style.top=y+'px';y+=q.offsetHeight+14}
+    if(w.parentElement){w.style.top=(y+4)+'px';y+=4+w.offsetHeight+14}
+    C.pic.parentElement.style.setProperty('margin-bottom',(y-C.h+20)+'px','important')}}
 // четырнадцать персонажей
 function people(key,on){const g=el('div','people'),s=cur().set;CHARLIB.ids.forEach((i,n)=>{const b=btn('kind'+(i===(s[key]||0)?' on':''),'','персонаж '+(n+1),()=>on(i)),c=el('canvas');b.setAttribute('aria-pressed',i===(s[key]||0));c.width=64;c.height=64;c.style.cssText='width:32px;height:32px;outline:0';Fig.figure(c.getContext('2d'),4,4,56,56,{ch:i,w:2.6,line:'#000'});b.appendChild(c);g.appendChild(b)});return g}
 function inPrint(s){s.fw=Math.min(s.fw,1);s.fh=Math.min(s.fh,1);s.fx=Math.max(0,Math.min(1-s.fw,s.fx));s.fy=Math.max(0,Math.min(1-s.fh,s.fy))}
@@ -210,7 +211,11 @@ function placeSel(C){const lay=C.lay,B=C.boxes,p=cur(),b=B[SEL.el];if(SEL.editin
   const X=xi(),tx=X>=0&&p.set.xt?p.set.xt[X]:null;
   if(SEL.editing&&(SEL.el==='text'||tx)){const t=el('textarea','ontext'),z=b.size/dpr();t.value=tx?tx.text:p.set.text;Object.assign(t.style,{left:pc(b.x),top:pc(b.y),width:pc(Math.max(b.w,.3)),fontSize:z+'px',color:textInk(tx?xtSet(p.set,tx):p.set),textAlign:b.align||'left'});
     const fit=()=>{t.style.height='auto';t.style.height=Math.max(t.scrollHeight,z)+'px'};
-    t.oninput=()=>{if(tx){tx.text=t.value;fit();save();return}p.set.text=t.value;if(p.title!=null)p.title=t.value.replace(/\n/g,' ');fit();save()};
+    t.setAttribute('autocapitalize','none');
+    t.oninput=()=>{if(tx){tx.text=t.value;fit();save();return}
+      // хайлайты строчными: заглавные сразу становятся строчными
+      if(p.title!=null&&t.value!==t.value.toLowerCase()){const a=t.selectionStart,b=t.selectionEnd;t.value=t.value.toLowerCase();t.setSelectionRange(a,b)}
+      p.set.text=t.value;if(p.title!=null)p.title=t.value.replace(/\n/g,' ');fit();save()};
     t.onblur=()=>{if(!SEL.editing)return;SEL.editing=false;soft(refresh)};t.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){t.blur()}};
     t.onpointerdown=e=>e.stopPropagation();lay.appendChild(t);t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);fit();return}
   const r=el('div','selbox');Object.assign(r.style,{left:pc(x0),top:pc(y0),width:pc(x1-x0),height:pc(y1-y0)});lay.appendChild(r);

@@ -44,3 +44,29 @@
 }
 /* без автоматической подстройки прокрутки: лента перестраивается при каждом нажатии */
 @media (max-width:760px){html,body{overflow-anchor:none}}
+/* телефон: всё, что нажимают пальцем, крупнее (не меньше 44 px) */
+@media (max-width:760px){
+  body .circ{width:44px;height:44px;font-size:15px}
+  body .circ svg{width:22px;height:22px}
+  body .circ.del2{width:34px;height:34px;top:-16px;right:-12px}
+  body .sw,body .dgrp.mini .sws .sw{width:36px;height:36px}
+  body .sws{gap:10px}
+  body .rect{padding:11px 16px;font-size:15px}
+  body .chips button{padding:10px 15px;font-size:15px;border-radius:18px}
+  body .knob svg{width:46px;height:46px}
+  body .tdur{height:44px;width:58px;border-radius:22px}
+  body .ttrack{height:44px}body .ttrack::before{top:21px}body .ttick{top:17px}body .ttick.bar{top:13px}
+  body .tline{gap:10px}
+  body .tmark{width:26px;height:26px;margin:-13px 0 0 -13px}
+  body .people{grid-template-columns:repeat(auto-fill,48px);gap:8px}body .people .kind{width:48px;height:48px}
+  body .kind{width:52px;height:44px}
+  body .lock{width:44px;height:44px}
+  body .dleft select{font-size:15px;padding:10px 8px;width:auto;min-width:140px}
+  /* ручки по углам персонажа: крупная точка и ещё больше зона нажатия */
+  body .hand{width:26px;height:26px;margin:-13px 0 0 -13px;border-width:2.5px}
+  body .hand::after{content:'';position:absolute;inset:-12px;border-radius:50%}
+  body .tbnav a{padding:10px 9px}
+}
+@media (max-width:760px){body .dbot{flex-wrap:wrap;gap:12px 10px}}
+/* замок связки постов: над постом, рядом с «×», чтобы не закрывал угловую ручку */
+@media (max-width:760px){body .card.static .lock{display:none}body .card.active .lock{top:-56px;right:34px}}

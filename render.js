@@ -28,7 +28,8 @@ function renderRound(p,W,H){const c=document.createElement('canvas');c.width=W;c
         const fitW=(t,w)=>{let a=-.1,b=.4;for(let i=0;i<14;i++){const m=(a+b)/2;Fig.measure(x,[t],33.5,m).w-33.5*m>w?b=m:a=m}return a};
         Fig.text(x,['б м'],27,30.5,33.5,'#000',{sp:fitW('б м',50),bold:.05});Fig.text(x,['п а'],35,59,33.5,'#000',{sp:fitW('п а',50),bold:.05,seed:1})}
       x.restore();return c}
-  const lines=(s.text||'').split('\n'),size=coverFont(x,lines,W,s.tsize);
+  // хайлайты всегда строчными
+  const lines=(s.text||'').toLowerCase().split('\n'),size=coverFont(x,lines,W,s.tsize);
   const m=Fig.measure(x,lines,size);Fig.text(x,lines,(W-m.w)/2+size*.05,(H-m.h)/2,size,textInk(s));
   c.boxes.text={x:.13,y:(H-m.h)/2/H,w:.74,h:m.h/H,size,mid:true};return c}
 // кегль на обложке: до середины ручки как раньше, дальше растёт быстрее; длинное слово ужимается по ширине круга
