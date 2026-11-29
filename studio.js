@@ -68,6 +68,8 @@ const SHARED=['tempo','hit','dance','loops','surf','fig','ch','fkind','fx','fy',
 function sync(i){if(S.tab!=='post')return;const g=grpOf(i),p=L.post[i];for(let q=g.a;q<g.a+g.n;q++)if(q!==i){const t=L.post[q];SHARED.forEach(k=>t.set[k]=p.set[k]);t.img=p.img;t.pid=p.pid;t.pan=p.pan}}
 const draw=(k,i,W,H,o={})=>k==='merch'?merchImage(L.merch[i],W,H,o):renderPost(L[k][i],W,H,Object.assign({g:k==='post'?grpOf(i):{n:1,k:0}},o));
 // телефон: посты лентой по ширине экрана, инструменты под постом
+// поля по бокам: нажатие в поле снимает выделение
+const GUT=28;
 const MOB=()=>matchMedia('(max-width:760px)').matches;
 let MOBW=innerWidth;addEventListener('resize',()=>{if(MOB()&&Math.abs(innerWidth-MOBW)>40){MOBW=innerWidth;if(!SEL.editing)layout()}});
 function showActive(){if(!MOB())return;const c=document.querySelector('.card.active');if(c)c.scrollIntoView({block:'start'})}
@@ -125,7 +127,7 @@ function layout(){const keep={};KS.forEach(k=>keep[k]=$('row'+k).scrollLeft);CAR
     if(k==='post'){const ch=el('div','chips');for(const f in FMTWH){const b=el('button',f===S.fmt?'on':'',f==='9:16'?'сторис':f);b.onclick=()=>{S.fmt=f;refresh()};ch.appendChild(b)}hd.appendChild(ch)}
     hd.append(el('span','sp'),btn('rect',k==='merch'?'скачать все принты':'скачать все',k==='merch'?'принты и мокапы всех вещей':'скачать все PNG',async e=>{const b=e.currentTarget;b.disabled=true;for(let i=0;i<L[k].length;i++){if(k==='merch'){await printPNG(i);await new Promise(r=>setTimeout(r,350))}await png(k,i);await new Promise(r=>setTimeout(r,350))}b.disabled=false}));
     let h=k!=='avatar'?Math.max(300,Math.min(innerHeight-330,600)):300,w=Math.round(h/ratioOf(k));
-    if(MOB()){w=Math.min(document.documentElement.clientWidth-32,520);h=Math.round(w*ratioOf(k))}
+    if(MOB()){w=Math.min(document.documentElement.clientWidth-2*GUT,520);if(k==='avatar')w=Math.round(w/2);h=Math.round(w*ratioOf(k))}
     L[k].forEach((p,i)=>{const active=S.tab===k&&SEL.post===i,C={k,i,w,h,active},card=el('div','card '+(active?'active':'static')),pic=el('div','pic');C.pic=pic;C.cv=el('canvas');C.cv.style.width=w+'px';C.cv.style.height=h+'px';pic.appendChild(C.cv);
       if(k==='avatar')pic.appendChild(el('div','amask'));if(k==='merch')pic.appendChild(el('div','mlabel',MERCH[p.merch].label));card.appendChild(pic);
       if(!active)pic.onclick=()=>{const top=C.cv.getBoundingClientRect().top;stopTime();S.tab=k;SEL={post:i,el:null};refresh();keepAt(C.cv,top)};
