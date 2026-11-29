@@ -42,3 +42,5 @@
 @media (max-width:760px){
   main canvas{max-width:100%!important;height:auto!important}
 }
+/* без автоматической подстройки прокрутки: лента перестраивается при каждом нажатии */
+@media (max-width:760px){html,body{overflow-anchor:none}}

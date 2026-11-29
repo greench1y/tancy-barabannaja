@@ -70,7 +70,9 @@ const draw=(k,i,W,H,o={})=>k==='merch'?merchImage(L.merch[i],W,H,o):renderPost(L
 // телефон: посты лентой по ширине экрана, инструменты под постом
 const MOB=()=>matchMedia('(max-width:760px)').matches;
 let MOBW=innerWidth;addEventListener('resize',()=>{if(MOB()&&Math.abs(innerWidth-MOBW)>40){MOBW=innerWidth;if(!SEL.editing)layout()}});
-function showActive(){if(!MOB())return;requestAnimationFrame(()=>{const c=document.querySelector('.card.active');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})})}
+function showActive(){if(!MOB())return;const c=document.querySelector('.card.active');if(c)c.scrollIntoView({block:'start'})}
+// телефон: пост, по которому нажали, остаётся на том же месте экрана, лента под ним не прыгает
+function keepAt(cv,top){if(!MOB())return;const c=document.querySelector('.card.active canvas');if(c)scrollBy(0,c.getBoundingClientRect().top-top)}
 const ratioOf=k=>k==='post'?FMTWH[S.fmt][1]/FMTWH[S.fmt][0]:k==='merch'?1.25:1;
 // ───────── телефон
 const bgOf=p=>p.set.surf==='photo'?'#000000':SURF[p.set.surf],lightOf=p=>p.set.surf!=='photo'&&p.set.surf!=='black',IGFEED=MERCHP?[]:Array.from({length:9},(_,k)=>{const im=new Image();im.src=`ig/ig-${k+1}.jpg`;return im});
@@ -116,6 +118,8 @@ function paintGroup(){const g=S.tab==='post'?grpOf(SEL.post):{a:SEL.post,n:1};CA
 const btn=(c,h,t,f)=>{const b=el('button',c,h);b.title=t;b.setAttribute('aria-label',t);b.onclick=f;return b};
 const IC={al:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg>',ac:'<svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg>',ar:'<svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg>',del:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',turn:'<svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 1 2 5M5 12V6M5 12h6"/></svg>',flip:'<svg viewBox="0 0 24 24"><path d="M12 3v18M9 7L3 17h6zM15 7l6 10h-6z"/></svg>',lock:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',open:'<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg>',one:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>',mix:'<svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3.6"/><path d="M13.5 10.5l3.5-7 3.5 7zM3.5 13.5h7v7h-7zM14 14l6.500 6.500M20.500 14L14 20.500"/></svg>',four:'<svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3.6"/><circle cx="17" cy="7" r="3.6"/><circle cx="7" cy="17" r="3.6"/><circle cx="17" cy="17" r="3.6"/></svg>',fig:'<svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="6"/><path d="M14 3h6l-4 6 5 6L4 20h5"/></svg>'};
 function layout(){const keep={};KS.forEach(k=>keep[k]=$('row'+k).scrollLeft);CARDS=[];
+  // телефон: пока лента пересобирается, страница не становится короче, иначе браузер сдвигает прокрутку
+  const mob=MOB(),y0=scrollY,pg=document.querySelector('.page');if(mob&&pg)pg.style.minHeight=document.documentElement.scrollHeight+'px';
   document.querySelectorAll('.tbnav a').forEach(a=>a.classList.toggle('on',a.dataset.k===S.tab));
   for(const k of KS){const row=$('row'+k),hd=$('hd'+k);row.innerHTML=hd.innerHTML='';
     if(k==='post'){const ch=el('div','chips');for(const f in FMTWH){const b=el('button',f===S.fmt?'on':'',f==='9:16'?'сторис':f);b.onclick=()=>{S.fmt=f;refresh()};ch.appendChild(b)}hd.appendChild(ch)}
@@ -124,11 +128,12 @@ function layout(){const keep={};KS.forEach(k=>keep[k]=$('row'+k).scrollLeft);CAR
     if(MOB()){w=Math.min(document.documentElement.clientWidth-32,520);h=Math.round(w*ratioOf(k))}
     L[k].forEach((p,i)=>{const active=S.tab===k&&SEL.post===i,C={k,i,w,h,active},card=el('div','card '+(active?'active':'static')),pic=el('div','pic');C.pic=pic;C.cv=el('canvas');C.cv.style.width=w+'px';C.cv.style.height=h+'px';pic.appendChild(C.cv);
       if(k==='avatar')pic.appendChild(el('div','amask'));if(k==='merch')pic.appendChild(el('div','mlabel',MERCH[p.merch].label));card.appendChild(pic);
-      if(!active)pic.onclick=()=>{stopTime();S.tab=k;SEL={post:i,el:null};refresh();showActive()};
+      if(!active)pic.onclick=()=>{const top=C.cv.getBoundingClientRect().top;stopTime();S.tab=k;SEL={post:i,el:null};refresh();keepAt(C.cv,top)};
       if(k==='post'&&i<L.post.length-1)pic.appendChild(lockBtn(i));
       row.appendChild(card);CARDS.push(C)});
     const add=el('div','card'),plus=el('button','plus','+<span>'+({post:'новый пост',avatar:'обложка',merch:'новая вещь'})[k]+'</span>');plus.style.width=Math.min(w,220)+'px';plus.style.height=h+'px';plus.onclick=()=>addCard(k);add.appendChild(plus);row.appendChild(add);row.scrollLeft=keep[k]}
-  paintAll()}
+  paintAll();
+  if(mob&&pg){pg.style.minHeight='';if(Math.abs(scrollY-y0)>1)scrollTo(0,y0)}}
 function lockBtn(i){const on=!!L.post[i].link,b=btn('lock'+(on?' on':''),on?IC.lock:IC.open,on?'расцепить посты':'одна фигура на два поста',e=>{e.stopPropagation();const p=L.post[i];p.link=!p.link;if(p.link){S.tab='post';SEL={post:i,el:'fig'};sync(i)}refresh()});return b}
 function addCard(k){stopTime();const A=L[k];const base=k==='post'&&A[A.length-1];const p=k==='merch'?mk(clone(MERCHS[1][1]),{merch:'back'}):k==='post'?mk(Object.assign(clone(EXAMPLE),base?{ch:CHARLIB.next(base.set.ch)}:{})):mk({surf:'white',text:'новое',tsize:.5},{title:'новое'});A.push(p);S.tab=k;SEL={post:A.length-1,el:null};refresh();$('row'+k).scrollLeft=1e6;showActive()}
 function removeCard(){stopTime();const k=S.tab,i=SEL.post,A=L[k],p=A[i],prev=k==='post'?A[i-1]:null,pl=prev&&prev.link;if(prev&&!p.link)prev.link=false;A.splice(i,1);SEL={post:Math.max(0,i-1),el:null};refresh();
@@ -205,7 +210,7 @@ function placeSel(C){const lay=C.lay,B=C.boxes,p=cur(),b=B[SEL.el];if(SEL.editin
     const fit=()=>{t.style.height='auto';t.style.height=Math.max(t.scrollHeight,z)+'px'};
     t.oninput=()=>{if(tx){tx.text=t.value;fit();save();return}p.set.text=t.value;if(p.title!=null)p.title=t.value.replace(/\n/g,' ');fit();save()};
     t.onblur=()=>{if(!SEL.editing)return;SEL.editing=false;soft(refresh)};t.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){t.blur()}};
-    t.onpointerdown=e=>e.stopPropagation();lay.appendChild(t);t.focus();t.setSelectionRange(t.value.length,t.value.length);fit();return}
+    t.onpointerdown=e=>e.stopPropagation();lay.appendChild(t);t.focus({preventScroll:true});t.setSelectionRange(t.value.length,t.value.length);fit();return}
   const r=el('div','selbox');Object.assign(r.style,{left:pc(x0),top:pc(y0),width:pc(x1-x0),height:pc(y1-y0)});lay.appendChild(r);
   if(SEL.el==='fig')for(const[a,q]of[[0,0],[1,0],[0,1],[1,1]]){const hx=a?b.x+b.w:b.x,hy=q?b.y+b.h:b.y;const n=el('button','hand');n.dataset.h=a+','+q;n.title='растянуть';n.setAttribute('aria-label','растянуть фигуру');n.style.left=pc(Math.min(1,Math.max(0,hx)));n.style.top=pc(Math.min(1,Math.max(0,hy)));n.style.cursor=a===q?'nwse-resize':'nesw-resize';lay.appendChild(n)}}
 function wire(C){const ov=C.ov;let d=null;const inb=(b,x,y)=>b&&x>=b.x-.02&&x<=b.x+b.w+.02&&y>=b.y-.02&&y<=b.y+b.h+.02;
