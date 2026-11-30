@@ -61,6 +61,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .circ.del2{position:absolute;top:-14px;right:-14px;width:28px;height:28px;background:var(--ink);color:#fff;border-color:var(--ink);font-size:13px;z-index:7}
 .circ.del2:hover{background:var(--pink);color:#fff;border-color:var(--pink)}
 .rect{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px}
+.rect.dl{display:inline-flex;align-items:center;gap:5px}.rect.dl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .rect:hover{border-color:var(--ink)}
 .pic{position:relative}
 .ov{position:absolute;inset:0;cursor:pointer}
