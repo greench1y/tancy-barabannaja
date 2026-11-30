@@ -69,4 +69,6 @@
 }
 @media (max-width:760px){body .dbot{flex-wrap:wrap;gap:12px 10px}}
 /* замок связки постов: над постом, рядом с «×», чтобы не закрывал угловую ручку */
-@media (max-width:760px){body .card.static .lock{display:none}body .card.active .lock{top:-56px;right:34px}}
+@media (max-width:760px){body .card.static .lock{display:none}body .card.active .lock{top:auto;bottom:calc(100% + 12px);right:0}}
+/* кнопки над постом: справа место под замок, лишнее переносится вверх, карточка опускается на их высоту */
+@media (max-width:760px){body .card.active .dtop{top:auto!important;bottom:calc(100% + 12px);right:54px!important;width:auto!important;flex-wrap:wrap;gap:8px}body .card.active .dtop .rect{white-space:nowrap}body .card.active .dtop .dgrp{flex-wrap:wrap;row-gap:8px;min-width:0}}

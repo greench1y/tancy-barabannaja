@@ -208,7 +208,7 @@ function tools(C){const p=cur(),s=p.set,e=p.av?'av':p.merch&&(!SEL.el||SEL.el===
   // телефон: инструменты строкой под всем, что висит под постом; карточка раздвигается под них
   if(MOB()){let y=C.h+12;for(const c of['dbot','cap','tline','tmot']){const q=C.pic.querySelector(':scope>.'+c);if(!q)continue;q.style.top=y+'px';y+=q.offsetHeight+14}
     if(w.parentElement){w.style.top=(y+4)+'px';y+=4+w.offsetHeight+14}
-    C.pic.parentElement.style.setProperty('margin-bottom',(y-C.h+20)+'px','important')}}
+    C.pic.parentElement.style.setProperty('margin-bottom',(y-C.h+20)+'px','important');const dt=C.pic.querySelector(':scope>.dtop');if(dt)C.pic.parentElement.style.setProperty('margin-top',(dt.offsetHeight+34)+'px','important')}}
 // четырнадцать персонажей
 function people(key,on){const g=el('div','people'),s=cur().set;CHARLIB.ids.forEach((i,n)=>{const b=btn('kind'+(i===(s[key]||0)?' on':''),'','персонаж '+(n+1),()=>on(i)),c=el('canvas');b.setAttribute('aria-pressed',i===(s[key]||0));c.width=64;c.height=64;c.style.cssText='width:32px;height:32px;outline:0';Fig.figure(c.getContext('2d'),4,4,56,56,{ch:i,w:2.6,line:'#000'});b.appendChild(c);g.appendChild(b)});return g}
 function inPrint(s){s.fw=Math.min(s.fw,1);s.fh=Math.min(s.fh,1);s.fx=Math.max(0,Math.min(1-s.fw,s.fx));s.fy=Math.max(0,Math.min(1-s.fh,s.fy))}
