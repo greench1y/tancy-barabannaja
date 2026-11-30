@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>барабанная (гибрид): персонаж</title>
-<link rel="stylesheet" href="ui-kit.css?v=202611291917"><link rel="stylesheet" href="mobile.css?v=202611291917"><link rel="stylesheet" href="font.css?v=202611291917"><style>
+<link rel="stylesheet" href="ui-kit.css?v=202611300930"><link rel="stylesheet" href="mobile.css?v=202611300930"><link rel="stylesheet" href="font.css?v=202611300930"><style>
 html,body{margin:0}
 .wrap{padding:92px 40px 32px 24px;display:grid;grid-template-columns:150px auto minmax(260px,1fr);gap:28px;align-items:start;justify-content:start}
 .knobs{display:flex;flex-direction:column;gap:8px;align-items:flex-end}.knobs .gap{height:14px}
@@ -20,7 +20,7 @@ html,body{margin:0}
 <div><div class="bar top" id="top"></div><div class="ed" id="ed"><b id="xn" aria-live="polite"></b><canvas id="cv"></canvas><svg id="ov"></svg></div><div class="bar" id="bot"></div></div>
 <div class="tests" id="tests"></div></div>
 <div class="troupe"><div class="bar top"><div class="chips" id="rat"></div><div class="dgrp"><button class="rect" onclick="toFile()">сохранить в файл</button><button class="rect" onclick="$('ff').value='';$('ff').click()">добавить из файла</button><input type="file" id="ff" accept=".json,application/json" hidden></div></div><div class="grid" id="grid"></div></div>
-<script src="chars-default.js?v=202611291917"></script><script src="poses.js?v=202611291917"></script><script src="cross.js?v=202611291917"></script><script src="dance.js?v=202611291917"></script><script src="figure.js?v=202611291917"></script><script src="ui-kit.js?v=202611291917"></script><script>
+<script src="chars-default.js?v=202611300930"></script><script src="poses.js?v=202611300930"></script><script src="cross.js?v=202611300930"></script><script src="dance.js?v=202611300930"></script><script src="figure.js?v=202611300930"></script><script src="ui-kit.js?v=202611300930"></script><script>
 'use strict';
 const $=id=>document.getElementById(id),clone=o=>JSON.parse(JSON.stringify(o)),KEY='tsb.characters.v3',OLD='tsb.characters.v2';
 // точки макета, 342×342
@@ -183,4 +183,4 @@ addEventListener('resize',()=>paint());
 $('ff').onchange=e=>e.target.files[0]&&fromFile(e.target.files[0]);
 if(location.hash==='#save'||location.search==='?save'){const r=localStorage.getItem(KEY);if(r){const x=document.createElement('a');x.href=URL.createObjectURL(new Blob([r],{type:'application/json'}));x.download='tancy-s-bubnom-auto.json';x.click()}}
 load();all();
-</script><script src="mobile.js?v=202611291917"></script></body></html>
+</script><script src="mobile.js?v=202611300930"></script></body></html>

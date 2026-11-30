@@ -12,5 +12,5 @@ async function saveMP4(p,i,W,H,prog){
       const vf=new VideoFrame(fr,{timestamp:Math.round(T*1e6),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:f%fps===0});vf.close();
       while(enc.encodeQueueSize>4)await new Promise(r=>setTimeout(r,1));if(f%3===0){prog&&prog(f/N);await new Promise(r=>setTimeout(r,0))}}
     await enc.flush();if(err)throw err;muxer.finalize();
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([muxer.target.buffer],{type:'video/mp4'}));a.download=`bmpa-tsb-post-${i+1}-${W}x${H}.mp4`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+    await saveFile(new Blob([muxer.target.buffer],{type:'video/mp4'}),`bmpa-tsb-post-${i+1}-${W}x${H}.mp4`)}
   catch(e){console.error(e);toast('не получилось записать видео: '+e.message)}}
