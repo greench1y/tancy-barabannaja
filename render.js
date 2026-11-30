@@ -53,7 +53,7 @@ function renderPost(p,W,H,{g={n:1,k:0},hideText,t=null}={}){
     // на вещи у края принта остаётся поле, чтобы обводку не срезало
     if(p.merch){const mg=md*.035+md*(.003+s.weight*.0125),x1=Math.min(X+w,W-mg),y1=Math.min(Y+h,H-mg);X=Math.max(X,mg);Y=Math.max(Y,mg);w=Math.max(1,x1-X);h=Math.max(1,y1-Y)}
     const skin=okCol(s.skin,skinOpts(s)),side=okCol(s.side,sideOpts(s));
-    Fig.figures(x,X,Y,w,h,{kind:s.fkind,ch:s.ch||0,u:t==null?null:(t/loopLen(s))%1,motion:{hit:s.hit,dance:s.dance},turn:s.turn,flip:s.flip,w:md*(.003+s.weight*.0125),line:COL[okCol(s.line,lineOpts(s))],skin:skin==='none'?null:COL[skin],side:side==='none'?null:COL[side]});
+    Fig.figures(x,X,Y,w,h,{kind:s.fkind,ch:s.ch||0,u:t==null?null:(t/loopLen(s))%1,motion:{hit:s.hit,dance:s.dance,pats:patsOf(s)},turn:s.turn,flip:s.flip,w:md*(.003+s.weight*.0125),line:COL[okCol(s.line,lineOpts(s))],skin:skin==='none'?null:COL[skin],side:side==='none'?null:COL[side]});
     B.fig={x:X/W,y:Y/H,w:w/W,h:h/H}}
   const L=s.logo?logoOf(s,W,H):null;
   if(s.txt){const t=layText(x,s,W,H,L);if((s.text||'').trim()&&hideText!==true&&hideText!=='text')drawText(x,t,textInk(s));B.text={x:t.x/W,y:t.y/H,w:t.maxW/W,h:t.h/H,size:t.fs,align:t.align}}
@@ -89,11 +89,14 @@ function drawLogo(x,s,L){const n=v=>v==='none'?null:COL[v],sk=okCol(s.lskin,lski
   Fig.logo(x,L.kind,L.X,L.Y,L.k,{ch:s.lch,line:COL[okCol(s.lcol,lcolOpts(s))],skin:sk==='none'?'none':COL[sk],outline:s.surf==='black'?'#ffffff':'#000000',side:s.surf==='pink'?COL.yellow:COL.pink,pskin:n(okCol(s.lps,skinOpts(s))),pside:n(okCol(s.lpd,sideOpts(s)))})}
 function snapXY(pos,W,H,w,h){const m=Math.min(W,H)*.06,top=H/W>1.6?H*.13:m;return{tl:[m,top],tr:[W-m-w,top],bl:[m,H-m-h],br:[W-m-w,H-m-h],c:[(W-w)/2,(H-h)/2]}[pos]||[W-m-w,H-m-h]}
 // петля танца: четыре удара; ролик состоит из целых петель, поэтому замыкается без шва
+// рисунок ударов каждого персонажа: номер из DANCE.PATS, null — ровно на каждую долю.
+// один — s.pat1 (нет — ровно); в группе первый ровно, у двоих второй s.pat, у четверых трое s.pats
+const patsOf=s=>{const k=s.fkind||'one';return/^[hv]2/.test(k)?[null,s.pat||0]:k==='four'||k==='mix'?[null].concat(Array.isArray(s.pats)&&s.pats.length===3?s.pats:[0,2,3]):[s.pat1==null?null:s.pat1]};
 const loopLen=s=>3.2/(.5+s.tempo),durOf=s=>loopLen(s)*Math.max(1,s.loops||1);
-const FIGDEF={tempo:.5,hit:.5,dance:.5,loops:2,fig:true,ch:0,fkind:'one',fx:62/1080,fy:542/1440,fw:928/1080,fh:832/1440,turn:false,flip:false,weight:.5,line:'black',skin:'none',side:'pink'};
+const FIGDEF={tempo:.5,hit:.5,dance:.5,loops:2,fig:true,ch:0,fkind:'one',fx:62/1080,fy:542/1440,fw:928/1080,fh:832/1440,turn:false,flip:false,weight:.6,line:'black',skin:'none',side:'pink'};
 const DEFSET=Object.assign({surf:'white',txt:true,text:'приходи на мастер-класс\nсделаем бубен своими руками',tpos:'top',tsize:.5,logo:true,lkind:'oval',lch:0,lpos:'br',lsize:.35,lcol:'black',lskin:'yellow',lps:'none',lpd:'pink',akind:'logo'},FIGDEF,{fig:false});
 // пример поста: с него начинается студия и каждый новый пост
-const EXAMPLE={surf:'yellow',text:'в субботу\nделаем бубен\nсвоими руками',tpos:'bottom',tsize:.33,logo:false,lkind:'blob',fig:true,ch:10,fx:.07,fy:.045,fw:.86,fh:.62,weight:1,line:'black',skin:'white',side:'pink'};
+const EXAMPLE={surf:'yellow',text:'в субботу\nделаем бубен\nсвоими руками',tpos:'bottom',tsize:.33,logo:false,lkind:'blob',fig:true,ch:10,fx:.07,fy:.045,fw:.86,fh:.62,weight:.6,line:'black',skin:'white',side:'pink'};
 // примеры для гайда: персонаж чаще вместо логотипа, иногда главный
 const STARTS=[{lkind:'blob',lpos:'br',lsize:.5},{surf:'yellow',text:'в субботу\nделаем бубен\nсвоими руками',tsize:.33,tpos:'bottom',logo:false,fig:true,ch:7,fx:.07,fy:.045,fw:.86,fh:.62,weight:.9},
  {surf:'black',txt:false,fig:true,ch:10,fx:.06,fy:.045,fw:.88,fh:.91,skin:'yellow',logo:false},

@@ -6,7 +6,13 @@ async function saveMP4(p,i,W,H,prog){
   if(!('VideoEncoder' in window)){toast('этот браузер не пишет видео — открой в свежем Chrome');return}
   try{const{Muxer,ArrayBufferTarget}=await import('./lib/mp4-muxer.mjs');
     const fps=30,N=Math.round(durOf(p.set)*fps),pc=await pickCodec(W,H);if(!pc)throw Error('нет видеокодека');const[codec,mc]=pc;
-    const muxer=new Muxer({target:new ArrayBufferTarget(),video:{codec:mc,width:W,height:H},fastStart:'in-memory'});let err=null;
+    const au=typeof TAMB!=='undefined'&&TAMB.events(p.set,0,N/fps).length?await TAMB.codec():null;
+    const muxer=new Muxer({target:new ArrayBufferTarget(),video:{codec:mc,width:W,height:H},audio:au?{codec:au.mc,numberOfChannels:2,sampleRate:TAMB.SR}:undefined,fastStart:'in-memory'});let err=null;
+    // звук бубна: дорожка рендерится заранее и кодируется кусками по 1024 сэмпла
+    if(au){const buf=await TAMB.render(p.set,N/fps),ae=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m),error:x=>err=x});ae.configure({codec:au.codec,sampleRate:TAMB.SR,numberOfChannels:2,bitrate:128000});
+      const A=buf.getChannelData(0),B=buf.getChannelData(1);for(let o=0;o<buf.length;o+=1024){const n=Math.min(1024,buf.length-o),d=new Float32Array(n*2);d.set(A.subarray(o,o+n));d.set(B.subarray(o,o+n),n);
+        const ad=new AudioData({format:'f32-planar',sampleRate:TAMB.SR,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(o/TAMB.SR*1e6),data:d});ae.encode(ad);ad.close()}
+      await ae.flush();ae.close();if(err)throw err}
     const enc=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>err=e});enc.configure({codec,width:W,height:H,bitrate:Math.round(W*H*6),framerate:fps});
     for(let f=0;f<N;f++){if(err)throw err;const T=f/fps,fr=draw('post',i,W,H,{t:T});
       const vf=new VideoFrame(fr,{timestamp:Math.round(T*1e6),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:f%fps===0});vf.close();

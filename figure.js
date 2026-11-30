@@ -38,9 +38,11 @@ function figure(x,X,Y,W,H,o){const tf=([a,b])=>{let u=a/342,v=b/342;if(o.turn)[u
   if(o.skin){x.fillStyle=o.skin;trace(x,P(SKIN));x.fill()}
   if(o.side){x.fillStyle=o.side;trace(x,P(SIDE));x.fill()}
   pen(x,P(LINES),o.w,o.line)}
-// один, двое, четверо (доли сетки из макета 962×1318)
-const SETS={one:[[0,0,1,1]],four:[[501/962,905/1318,461/962,413/1318],[501/962,0,461/962,865/1318],[0,453/1318,461/962,865/1318,1],[0,0,461/962,413/1318,1]]};
-function figures(x,X,Y,W,H,o){const mix=o.kind==='mix';(mix?SETS.four:SETS[o.kind]||SETS.one).forEach(([a,b,c,d,f],i)=>figure(x,X+a*W,Y+b*H,c*W,d*H,Object.assign({},o,{u:o.u==null?null:(o.u+i*.25)%1,ch:mix?CHARLIB.next(o.ch,i):o.ch,flip:!!o.flip!==!!f})))}
+// один, двое, четверо (доли сетки из макета 962×1318); у двоих зазор 5 %, как у четверых (40 px из 962)
+const SETS={one:[[0,0,1,1]],h2:[[0,0,.475,1,1],[.525,0,.475,1]],v2:[[0,0,1,.475],[0,.525,1,.475,1]],h2s:[[0,0,.475,1,1],[.525,0,.475,1]],v2s:[[0,0,1,.475],[0,.525,1,.475,1]],four:[[501/962,905/1318,461/962,413/1318],[501/962,0,461/962,865/1318],[0,453/1318,461/962,865/1318,1],[0,0,461/962,413/1318,1]]};
+// h2, v2 и «четверо разных» — разные персонажи подряд из списка; h2s, v2s и «четверо одинаковых» — один и тот же
+// первый стучит ровно на каждую долю, остальные — свои рисунки (motion.pats — номера из DANCE.PATS); фаза общая, чтобы рисунки ложились на доли первого
+function figures(x,X,Y,W,H,o){const ps=o.motion&&o.motion.pats,mix=o.kind==='mix'||o.kind==='h2'||o.kind==='v2';(o.kind==='mix'?SETS.four:SETS[o.kind]||SETS.one).forEach(([a,b,c,d,f],i)=>figure(x,X+a*W,Y+b*H,c*W,d*H,Object.assign({},o,{motion:ps&&ps[i]!=null?Object.assign({},o.motion,{pat:DANCE.PATS[ps[i]%DANCE.PATS.length].at}):o.motion,u:o.u==null?null:(o.u+(ps?0:i*.25))%1,ch:mix?CHARLIB.next(o.ch,i):o.ch,flip:!!o.flip!==!!f})))}
 // центр бубна фигуры в долях прямоугольника
 function skinCenter(o){let u=.29,v=.27;if(o.turn)[u,v]=[v,u];if(o.flip)u=1-u;return[u,v]}
 // рамка бубна в долях фигуры

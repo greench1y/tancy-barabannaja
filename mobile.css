@@ -58,7 +58,9 @@
   body .ttrack{height:44px}body .ttrack::before{top:21px}body .ttick{top:17px}body .ttick.bar{top:13px}
   body .tline{gap:10px}
   body .tmark{width:26px;height:26px;margin:-13px 0 0 -13px}
-  body .people{grid-template-columns:repeat(auto-fill,48px);gap:8px}body .people .kind{width:48px;height:48px}
+  body .people{grid-template-columns:repeat(auto-fill,48px);gap:8px}
+  /* количество персонажей: своя строка во всю ширину, 4 колонки — одинаковые сверху, разные под ними, как на компьютере */
+  body .dleft .sws.kinds{flex:0 0 100%;width:100%;grid-template-columns:repeat(4,48px);gap:8px;justify-content:start}body .people .kind{width:48px;height:48px}
   body .kind{width:52px;height:44px}
   body .lock{width:44px;height:44px}
   body .dleft select{font-size:15px;padding:10px 8px;width:auto;min-width:140px}

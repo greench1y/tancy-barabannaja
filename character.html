@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>барабанная (гибрид): персонаж</title>
-<link rel="stylesheet" href="ui-kit.css?v=202611300947"><link rel="stylesheet" href="mobile.css?v=202611300947"><link rel="stylesheet" href="font.css?v=202611300947"><style>
+<link rel="stylesheet" href="ui-kit.css?v=202611302235"><link rel="stylesheet" href="mobile.css?v=202611302235"><link rel="stylesheet" href="font.css?v=202611302235"><style>
 html,body{margin:0}
 .wrap{padding:92px 40px 32px 24px;display:grid;grid-template-columns:150px auto minmax(260px,1fr);gap:28px;align-items:start;justify-content:start}
 .knobs{display:flex;flex-direction:column;gap:8px;align-items:flex-end}.knobs .gap{height:14px}
@@ -14,13 +14,23 @@ html,body{margin:0}
 @media(max-width:900px){.wrap{grid-template-columns:120px 1fr;padding-right:16px}.tests{grid-column:2}}
 /* телефон: холст по ширине экрана, ручки строкой под ним */
 @media(max-width:760px){.wrap{grid-template-columns:minmax(0,1fr);padding:76px 16px 24px;gap:18px}.wrap>div:nth-child(2){order:1}.knobs{order:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px 16px}.knobs .gap{display:none}.tests{grid-column:auto;order:3}.troupe{padding:0 16px 25vh}}
+/* конструктор звука бубнов */
+.drums{padding:8px 40px 25vh 202px}.drums h2{font-size:15px;font-weight:500;margin:0 0 4px}.drums .hint{color:var(--mut);margin:0 0 14px;max-width:640px}
+.dbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px}.dbar .sp{flex:1}
+.dcards{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.dcard{background:#fff;border-radius:18px;padding:14px 16px 16px;width:300px;box-sizing:border-box}.dcard.all{width:300px}
+.dcard header{display:flex;align-items:center;gap:10px;margin:0 0 10px}.dcard header b{font-weight:500;flex:1}.dcard header small{color:var(--mut)}
+.dk{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}.dk span{text-align:right;color:var(--ink);font-size:13px}.dk span i{font-style:normal;color:var(--mut)}
+@media(max-width:760px){.drums{padding:8px 16px 25vh}.dcard,.dcard.all{width:100%}}
 </style></head><body>
 <header class="topbar"><a class="tblogo" href="guide.html" aria-label="бренд гайд"><canvas id="tbLogo"></canvas></a><span style="display:flex;gap:4px"><a class="tbl" href="guide.html">бренд гайд</a><a class="tbl" href="character.html" style="background:var(--yellow)">редактор персонажа</a></span><nav class="tbnav"><a href="assets.html#posts">пост</a><a href="assets.html#profile">профиль</a><a href="merch.html">мерч</a></nav></header>
 <div class="wrap"><div class="knobs" id="knobs"></div>
 <div><div class="bar top" id="top"></div><div class="ed" id="ed"><b id="xn" aria-live="polite"></b><canvas id="cv"></canvas><svg id="ov"></svg></div><div class="bar" id="bot"></div></div>
 <div class="tests" id="tests"></div></div>
 <div class="troupe"><div class="bar top"><div class="chips" id="rat"></div><div class="dgrp"><button class="rect" onclick="toFile()">сохранить в файл</button><button class="rect" onclick="$('ff').value='';$('ff').click()">добавить из файла</button><input type="file" id="ff" accept=".json,application/json" hidden></div></div><div class="grid" id="grid"></div></div>
-<script src="chars-default.js?v=202611300947"></script><script src="poses.js?v=202611300947"></script><script src="cross.js?v=202611300947"></script><script src="dance.js?v=202611300947"></script><script src="figure.js?v=202611300947"></script><script src="ui-kit.js?v=202611300947"></script><script>
+<section class="drums" id="drums"><h2>звук бубнов</h2><p class="hint">У каждого приёма свой бубен. Крути ручки — после отпускания он ударит. Настройки сразу работают в постах (обнови страницу постов, если она открыта в этой же вкладке).</p>
+<div class="dbar" id="dbar"></div><div class="dcards" id="dcards"></div></section>
+<script src="chars-default.js?v=202611302235"></script><script src="poses.js?v=202611302235"></script><script src="cross.js?v=202611302235"></script><script src="dance.js?v=202611302235"></script><script src="figure.js?v=202611302235"></script><script src="ui-kit.js?v=202611302235"></script><script src="tambourine.js?v=202611302235"></script><script>
 'use strict';
 const $=id=>document.getElementById(id),clone=o=>JSON.parse(JSON.stringify(o)),KEY='tsb.characters.v3',OLD='tsb.characters.v2';
 // точки макета, 342×342
@@ -183,4 +193,31 @@ addEventListener('resize',()=>paint());
 $('ff').onchange=e=>e.target.files[0]&&fromFile(e.target.files[0]);
 if(location.hash==='#save'||location.search==='?save'){const r=localStorage.getItem(KEY);if(r){const x=document.createElement('a');x.href=URL.createObjectURL(new Blob([r],{type:'application/json'}));x.download='tancy-s-bubnom-auto.json';x.click()}}
 load();all();
-</script><script src="mobile.js?v=202611300947"></script></body></html>
+
+// ───────── конструктор звука бубнов (tambourine.js): ручки пишут TAMB.cfg, после отпускания — удар
+(()=>{const N={dum:['дум','ладонью в центр'],tone:['тон','между центром и краем'],tek:['тек','пальцами у края'],rim:['обод','по деревянной раме']},
+  lg=(a,b)=>[v=>a*Math.pow(b/a,v),x=>Math.log(x/a)/Math.log(b/a)],ln=(a,b)=>[v=>a+(b-a)*v,x=>(x-a)/(b-a)],
+  // [ключ, подпись, отображение 0…1 ↔ значение, как показать]
+  P=[['f','тон',lg(40,180),x=>Math.round(x)+' Гц'],['r','точка удара',ln(0,1),x=>x<.2?'центр':x>.8?'край':'середина'],
+     ['w','жёсткость',[v=>6*Math.pow(.05,v),x=>Math.log(x/6)/Math.log(.05)],x=>x.toFixed(1)+' мс'],['damp','звон',lg(.05,2),x=>'× '+x.toFixed(2)],
+     ['glide','проседание',ln(0,.12),x=>Math.round(x*100)+' %'],['lvl','громкость',ln(0,1.5),x=>Math.round(x*100)+' %'],
+     ['skin','кожа',ln(0,1.5),x=>Math.round(x*100)+' %'],['wood','дерево',ln(0,3),x=>x.toFixed(1)],
+     ['wf','тон дерева',lg(200,1500),x=>Math.round(x)+' Гц'],['wt','длина дерева',lg(.002,.04),x=>(x*1000).toFixed(1)+' мс']],
+  G=[['vol','громкость',lg(.3,3),x=>'× '+x.toFixed(2)],['room','комната',ln(0,.5),x=>Math.round(x*100)+' %']];
+  let demo={fig:true,hit:.6,tempo:.5,loops:2,fkind:'one',pat1:2,pat:5,pats:[1,2,3]},playing=null;
+  const row=(box,obj,[k,t,[to,from],fmt],after)=>{const lab=el('span');const show=()=>lab.innerHTML=t+' <i>'+fmt(obj[k])+'</i>';show();
+    const kb=knob(t,Math.min(1,Math.max(0,from(obj[k]))),v=>{obj[k]=to(v);show();TAMB.save()},()=>{TAMB.save();after&&after()});box.append(lab,kb)};
+  function cards(){const w=$('dcards');w.innerHTML='';const C=TAMB.cfg;
+    const all=el('div','dcard all');all.innerHTML='<header><b>все вместе</b><small>выход</small></header>';const ak=el('div','dk');G.forEach(p=>row(ak,C,p,()=>TAMB.strike('dum')));all.appendChild(ak);w.appendChild(all);
+    for(const k in N){const c=el('div','dcard'),h=el('header');h.innerHTML='<b>'+N[k][0]+'</b><small>'+N[k][1]+'</small>';
+      const pl=el('button','rect','▶ удар');pl.onclick=()=>TAMB.strike(k);h.appendChild(pl);c.appendChild(h);
+      const kk=el('div','dk');P.forEach(p=>row(kk,C.strokes[k],p,()=>TAMB.strike(k)));c.appendChild(kk);w.appendChild(c)}}
+  function bar(){const b=$('dbar');b.innerHTML='';const lab=el('span','','ритм:');lab.style.color='var(--mut)';b.appendChild(lab);
+    for(const[k,t]of[['one','один'],['h2','двое'],['mix','четверо']]){const x=el('button','rect'+(playing===k?' on':''),t);x.onclick=async()=>{if(playing===k){TAMB.stop();playing=null;bar();return}demo.fkind=k;playing=k;bar();await TAMB.loop(demo)};b.appendChild(x)}
+    const d=el('button','rect','другой рисунок');d.onclick=async()=>{const n=DANCE.PATS.length,r=()=>Math.floor(Math.random()*n);demo.pat1=r();demo.pat=r();demo.pats=[r(),r(),r()];if(playing)await TAMB.loop(demo)};b.appendChild(d);
+    b.appendChild(el('span','sp'));
+    const rs=el('button','rect','сбросить звук');rs.onclick=()=>{if(!confirm('Вернуть звук бубнов как было?'))return;TAMB.reset();cards()};b.appendChild(rs)}
+  // ритм звучит с последними настройками: после каждой ручки перерендер (не чаще раза в 0,4 с)
+  let rt=0;const oldSave=TAMB.save;TAMB.save=()=>{oldSave();if(playing){clearTimeout(rt);rt=setTimeout(()=>TAMB.loop(demo),400)}};
+  cards();bar()})();
+</script><script src="mobile.js?v=202611302235"></script></body></html>
