@@ -126,7 +126,13 @@ function layout(){const keep={};KS.forEach(k=>keep[k]=$('row'+k).scrollLeft);CAR
   document.querySelectorAll('.tbnav a').forEach(a=>a.classList.toggle('on',a.dataset.k===S.tab));
   for(const k of KS){const row=$('row'+k),hd=$('hd'+k);row.innerHTML=hd.innerHTML='';
     if(k==='post'){const ch=el('div','chips');for(const f in FMTWH){const b=el('button',f===S.fmt?'on':'',f==='9:16'?'сторис':f);b.onclick=()=>{S.fmt=f;refresh()};ch.appendChild(b)}hd.appendChild(ch)}
-    hd.append(el('span','sp'),btn('rect',k==='merch'?'скачать все принты':k==='post'?'скачать все посты':'скачать все обложки',k==='merch'?'принты и мокапы всех вещей':'скачать все PNG',async e=>{const b=e.currentTarget;b.disabled=true;if(IOS)SAVEQ=[];for(let i=0;i<L[k].length;i++){if(k==='merch'){await printPNG(i);await new Promise(r=>setTimeout(r,350))}await png(k,i);if(!SAVEQ)await new Promise(r=>setTimeout(r,350))}await saveFlush();b.disabled=false}));
+    if(k==='post'){hd.append(el('span','sp'),el('span','dlall','скачать все посты'));
+      const go=async(b,mp4)=>{const keep=b.innerHTML,box=b.parentElement;box.querySelectorAll('.dl').forEach(x=>x.disabled=true);setPlay(false);if(IOS)SAVEQ=[];const n=L.post.length,[W,H]=FMTWH[S.fmt];let still=0;
+        try{for(let i=0;i<n;i++){const p=L.post[i];if(mp4&&p.set.fig){await saveMP4(p,i,W,H,f=>b.textContent=(i+1)+'/'+n+' · '+Math.round(f*100)+' %')}else{if(mp4)still++;b.textContent=(i+1)+'/'+n;await png('post',i)}if(!SAVEQ)await new Promise(r=>setTimeout(r,350))}
+          await saveFlush();if(still)toast(still+' '+(still===1?'пост без фигуры сохранён':'поста без фигуры сохранены')+' картинкой')}
+        finally{b.innerHTML=keep;box.querySelectorAll('.dl').forEach(x=>x.disabled=false)}};
+      const pb=btn('rect dl',DL+'png','все посты картинками PNG',()=>go(pb,false)),mb=btn('rect dl',DL+'mp4','все посты видео MP4, посты без фигуры — картинкой',()=>go(mb,true));hd.append(pb,mb)}
+    else hd.append(el('span','sp'),btn('rect',k==='merch'?'скачать все принты':k==='post'?'скачать все посты':'скачать все обложки',k==='merch'?'принты и мокапы всех вещей':'скачать все PNG',async e=>{const b=e.currentTarget;b.disabled=true;if(IOS)SAVEQ=[];for(let i=0;i<L[k].length;i++){if(k==='merch'){await printPNG(i);await new Promise(r=>setTimeout(r,350))}await png(k,i);if(!SAVEQ)await new Promise(r=>setTimeout(r,350))}await saveFlush();b.disabled=false}));
     let h=k!=='avatar'?Math.max(300,Math.min(innerHeight-330,600)):300,w=Math.round(h/ratioOf(k));
     if(MOB()){w=Math.min(document.documentElement.clientWidth-2*GUT,520);if(k==='avatar')w=Math.round(w/2);h=Math.round(w*ratioOf(k))}
     L[k].forEach((p,i)=>{const active=S.tab===k&&SEL.post===i,C={k,i,w,h,active},card=el('div','card '+(active?'active':'static')),pic=el('div','pic');C.pic=pic;C.cv=el('canvas');C.cv.style.width=w+'px';C.cv.style.height=h+'px';pic.appendChild(C.cv);

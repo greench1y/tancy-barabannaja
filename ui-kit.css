@@ -28,6 +28,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sec{scroll-margin-top:60px}
 .sechd{display:flex;align-items:center;gap:10px;padding:28px calc(40px + var(--pv,0px)) 0 150px;min-height:36px}
 .sechd .sp{flex:1}
+.sechd .dlall{color:var(--mute,#888);font-size:13px;margin-right:-2px}
 .page .row{position:static;display:flex;overflow-x:auto;overflow-y:hidden;padding-top:0;padding-right:calc(40px + var(--pv,0px));padding-bottom:10px}
 .card.static{cursor:pointer}.card.static canvas{outline:1px solid var(--line)}
 .dtop{position:absolute;left:0;right:0;bottom:calc(100% + 12px);display:flex;justify-content:space-between;align-items:center}
